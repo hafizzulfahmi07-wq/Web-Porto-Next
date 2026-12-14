@@ -2,10 +2,12 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "zul-fahmi-portfolio",
+    name: "webporto2",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-14",
     compatibilityFlags: ["nodejs_compat"],
+    workersDev: true,
+    domains: ["hafizzul.my.id"],
     observability: {
       enabled: true,
       logs: {
