@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M0 64V32a32 32 0 0 1 64 0v32z" fill="#fbc404" />
+  <text
+    x="32"
+    y="58"
+    text-anchor="middle"
+    font-family="Impact,sans-serif"
+    font-size="44"
+    fill="#26272e"
+  >
+    Z
+  </text>
+</svg>
