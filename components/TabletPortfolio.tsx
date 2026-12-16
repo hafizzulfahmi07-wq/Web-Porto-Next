@@ -114,6 +114,8 @@ function AppThemeIcon({ id }: { id: PageId }) {
 
 export function TabletPortfolio() {
   const [activePage, setActivePage] = useState<PageId | null>(null);
+  const [reenterHome, setReenterHome] = useState(false);
+  const [homeVisitKey, setHomeVisitKey] = useState(0);
   const [clockText, setClockText] = useState("21:00");
   const iconRefs = useRef<Partial<Record<PageId, HTMLButtonElement | null>>>({});
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -137,6 +139,7 @@ export function TabletPortfolio() {
     const rawHash = window.location.hash.replace(/^#/, "");
     const matched = NAV_ITEMS.find((item) => item.href === `#${rawHash}`);
     if (matched) {
+      setReenterHome(true);
       setActivePage(rawHash as PageId);
     }
 
@@ -150,7 +153,7 @@ export function TabletPortfolio() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (document.querySelector("dialog[open], .exp .media.open, .skill-tablet")) return;
-      setActivePage(null);
+      goHome();
     };
     document.addEventListener("keydown", onKeyDown);
 
@@ -252,6 +255,7 @@ export function TabletPortfolio() {
     if (fromHomeIcon) {
       lastLaunchSourceRef.current = pageId;
     }
+    setReenterHome(true);
     setActivePage(pageId);
     try {
       window.history.replaceState(null, "", `#${pageId}`);
@@ -261,6 +265,8 @@ export function TabletPortfolio() {
   };
 
   const goHome = () => {
+    setReenterHome(true);
+    setHomeVisitKey((k) => k + 1);
     setActivePage(null);
     try {
       window.history.replaceState(null, "", window.location.pathname);
@@ -327,7 +333,10 @@ export function TabletPortfolio() {
 
               {/* Konten Layar: Home Screen atau Jendela App Aktif */}
               {!activePage ? (
-                <div className="os-home">
+                <div
+                  key={homeVisitKey}
+                  className={reenterHome ? "os-home os-home--reenter" : "os-home"}
+                >
                   <section className="os-hero" aria-label="Pembuka Portfolio">
                     <div className="os-hero-copy">
                       <h1 className="os-title-drop">
@@ -367,7 +376,7 @@ export function TabletPortfolio() {
                           style={
                             {
                               "--app-accent": app.accent,
-                              "--app-stagger": `${1.12 + index * 0.055}s`,
+                              "--app-idx": index,
                             } as React.CSSProperties
                           }
                           onClick={() => openPage(app.id, true)}
