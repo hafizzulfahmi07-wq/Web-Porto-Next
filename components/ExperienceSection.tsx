@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { EXPERIENCES } from "@/data/portfolio";
+import { playSfx } from "@/lib/sfx";
 
 export function ExperienceSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -63,11 +64,21 @@ export function ExperienceSection() {
                   role="button"
                   aria-expanded={isOpen}
                   aria-label={`Detail pengalaman ${exp.company}`}
-                  onClick={() => setOpenIndex((prev) => (prev === index ? null : index))}
+                  onClick={() =>
+                    setOpenIndex((prev) => {
+                      const next = prev === index ? null : index;
+                      playSfx(next === null ? "close" : "open");
+                      return next;
+                    })
+                  }
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      setOpenIndex((prev) => (prev === index ? null : index));
+                      setOpenIndex((prev) => {
+                        const next = prev === index ? null : index;
+                        playSfx(next === null ? "close" : "open");
+                        return next;
+                      });
                     }
                   }}
                 >

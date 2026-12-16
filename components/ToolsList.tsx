@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TOOLS, type ToolItem } from "@/data/portfolio";
+import { playSfx } from "@/lib/sfx";
 
 function CanvaIcon() {
   return (
@@ -121,7 +122,11 @@ export function ToolsList() {
               aria-describedby={tipId}
               onClick={() => {
                 updateTooltipAlign(index);
-                setOpenIndex((prev) => (prev === index ? null : index));
+                setOpenIndex((prev) => {
+                  const next = prev === index ? null : index;
+                  playSfx(next === null ? "close" : "open");
+                  return next;
+                });
               }}
               onFocus={() => updateTooltipAlign(index)}
             >

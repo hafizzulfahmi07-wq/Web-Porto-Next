@@ -1,4 +1,42 @@
+"use client";
+
+import { useState } from "react";
+import { playSfx } from "@/lib/sfx";
+
+const BRIEF_TOPICS = [
+  "Desain Flyer / Konten Sosmed",
+  "Logo & Visual Brand",
+  "Foto Katalog Produk",
+] as const;
+
+const EMAIL_ADDRESS = "hafizdzulfahmi902@gmail.com";
+const WA_NUMBER = "6281364768438";
+
 export function ContactSection() {
+  const [copied, setCopied] = useState(false);
+  const [briefOpen, setBriefOpen] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState<string>(BRIEF_TOPICS[0]);
+  const [note, setNote] = useState("");
+
+  const waMessage = briefOpen
+    ? `Halo Zul, saya lihat portofolio kamu. Saya tertarik untuk ${selectedTopic}${
+        note.trim() ? ` — catatan: ${note.trim()}` : "."
+      }`
+    : "Halo Zul, saya lihat portofolio kamu.";
+
+  const waHref = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL_ADDRESS);
+      playSfx("success");
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${EMAIL_ADDRESS}`;
+    }
+  };
+
   return (
     <section id="kontak">
       <span className="deco dg" style={{ width: 88, height: 44, left: "1rem", top: ".75rem" }} />
@@ -22,20 +60,23 @@ export function ContactSection() {
       <div className="wrap">
         <div className="collab">
           <h2>Let’s Collaborate!</h2>
+
           <div className="cta-row">
             <a
               className="cta"
-              href="https://wa.me/6281364768438?text=Halo%20Zul%2C%20saya%20lihat%20portofolio%20kamu."
+              href={waHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => playSfx("click")}
             >
               Chat via WhatsApp
             </a>
             <a
               className="cta icon-btn"
-              href="mailto:hafizdzulfahmi902@gmail.com"
+              href={`mailto:${EMAIL_ADDRESS}`}
               aria-label="Kirim email"
-              title="Email"
+              title="Kirim Email"
+              onClick={() => playSfx("click")}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <rect width="20" height="16" x="2" y="4" rx="2" />
@@ -48,7 +89,8 @@ export function ContactSection() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram @zoel_je"
-              title="Instagram"
+              title="Instagram @zoel_je"
+              onClick={() => playSfx("click")}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -56,6 +98,73 @@ export function ContactSection() {
                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
               </svg>
             </a>
+            <button
+              type="button"
+              className={copied ? "cta copy-btn copied" : "cta copy-btn"}
+              aria-label="Salin alamat email"
+              onClick={handleCopyEmail}
+            >
+              {copied ? "Email Tersalin!" : "Salin Email"}
+            </button>
+          </div>
+
+          <div className="brief-wrap">
+            <button
+              type="button"
+              className="brief-toggle"
+              aria-expanded={briefOpen}
+              onClick={() => {
+                playSfx(briefOpen ? "close" : "open");
+                setBriefOpen((prev) => !prev);
+              }}
+            >
+              {briefOpen ? "Tutup brief cepat ▲" : "Siapkan brief cepat sebelum chat ▼"}
+            </button>
+
+            {briefOpen && (
+              <div className="brief-panel">
+                <div className="brief-topics" role="radiogroup" aria-label="Pilih kebutuhan desain">
+                  {BRIEF_TOPICS.map((topic) => {
+                    const active = selectedTopic === topic;
+                    return (
+                      <button
+                        key={topic}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={active ? "topic-chip active" : "topic-chip"}
+                        onClick={() => {
+                          playSfx("click");
+                          setSelectedTopic(topic);
+                        }}
+                      >
+                        {topic}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="brief-input-row">
+                  <input
+                    type="text"
+                    className="brief-input"
+                    value={note}
+                    maxLength={140}
+                    placeholder="Tambahkan catatan singkat (opsional), mis. deadline atau jumlah desain..."
+                    aria-label="Catatan brief singkat"
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                  <a
+                    className="cta brief-send"
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => playSfx("success")}
+                  >
+                    Kirim Brief →
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

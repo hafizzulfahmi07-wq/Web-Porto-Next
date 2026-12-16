@@ -22,12 +22,15 @@ export interface ExperienceItem {
   detail: string;
 }
 
+export type GalleryCategory = "social" | "holiday";
+
 export interface GalleryItem {
   src: string;
   width: number;
   height: number;
   alt: string;
   caption: string;
+  category: GalleryCategory;
 }
 
 export interface ProjectImage {
@@ -130,6 +133,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 525,
     alt: "Desain “Weekend Ayo Sedekah!!!”",
     caption: "Weekend Ayo Sedekah!!!",
+    category: "social",
   },
   {
     src: "/images/gallery-02-sia-siakan-hartamu.webp",
@@ -137,6 +141,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 525,
     alt: "Desain “Jangan Sia-siakan Hartamu”",
     caption: "Jangan Sia-siakan Hartamu",
+    category: "social",
   },
   {
     src: "/images/gallery-03-weeknd-sedekah.webp",
@@ -144,6 +149,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 531,
     alt: "Desain “The Weeknd Aja Sedekah Pas Weekend”",
     caption: "The Weeknd Aja Sedekah Pas Weekend",
+    category: "social",
   },
   {
     src: "/images/gallery-04-spion-sesama.webp",
@@ -151,6 +157,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 531,
     alt: "Desain “Yang Terlihat di Spion Itu Bisa Membantu Sesama”",
     caption: "Yang Terlihat di Spion Itu Bisa Membantu Sesama",
+    category: "social",
   },
   {
     src: "/images/gallery-05-hut-tni-81.webp",
@@ -158,6 +165,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 531,
     alt: "Desain Hari Ulang Tahun TNI Ke-81",
     caption: "Hari Ulang Tahun TNI Ke-81",
+    category: "holiday",
   },
   {
     src: "/images/gallery-06-sedekah-ember.webp",
@@ -165,6 +173,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 525,
     alt: "Desain konten sedekah dengan ember dan uang",
     caption: "konten sedekah dengan ember dan uang",
+    category: "social",
   },
   {
     src: "/images/gallery-07-pusing-sedekah.webp",
@@ -172,6 +181,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 525,
     alt: "Desain “Pusing Mau Sedekah Dimana???”",
     caption: "Pusing Mau Sedekah Dimana???",
+    category: "social",
   },
   {
     src: "/images/gallery-08-jumat-berkah.webp",
@@ -179,6 +189,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 900,
     alt: "Desain “Jumat Berkah” dengan kutipan Ibnu Qayyim",
     caption: "Jumat Berkah",
+    category: "social",
   },
   {
     src: "/images/gallery-09-libur-tenang.webp",
@@ -186,6 +197,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 900,
     alt: "Desain “Libur Lebih Tenang Dengan Berbagi”",
     caption: "Libur Lebih Tenang Dengan Berbagi",
+    category: "social",
   },
   {
     src: "/images/gallery-10-gajian-kebaikanmu.webp",
@@ -193,6 +205,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 900,
     alt: "Desain “Gajian, jangan tunda kebaikanmu”",
     caption: "Gajian: Jangan Tunda Kebaikanmu",
+    category: "social",
   },
   {
     src: "/images/gallery-11-hari-santai.webp",
@@ -200,6 +213,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 900,
     alt: "Desain “Hari santai setelah sepekan penuh”",
     caption: "Hari Santai Setelah Sepekan Penuh",
+    category: "social",
   },
   {
     src: "/images/gallery-12-hari-keuangan.webp",
@@ -207,6 +221,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 900,
     alt: "Desain Hari Keuangan Nasional 30 Oktober 2026",
     caption: "Hari Keuangan Nasional",
+    category: "holiday",
   },
   {
     src: "/images/gallery-13-hari-difabel.webp",
@@ -214,6 +229,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     height: 900,
     alt: "Desain Hari Difabel Sedunia 3 Desember 2026",
     caption: "Hari Difabel Sedunia",
+    category: "holiday",
   },
 ];
 

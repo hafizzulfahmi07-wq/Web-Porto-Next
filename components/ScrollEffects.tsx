@@ -643,5 +643,46 @@ export function ScrollEffects() {
     };
   }, []);
 
+  // Subtle pointer parallax on hero arch & about orb (desktop pointer only)
+  useEffect(() => {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !window.matchMedia("(hover: hover)").matches
+    ) {
+      return;
+    }
+    const hero = document.querySelector<HTMLElement>(".hero");
+    const arch = document.querySelector<HTMLElement>(".hero .arch");
+    const orb = document.querySelector<HTMLElement>("#tentang .orb");
+
+    const bindParallax = (container: HTMLElement | null, target: HTMLElement | null) => {
+      if (!container || !target) return () => {};
+      const onMove = (e: MouseEvent) => {
+        const rect = container.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+        const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+        target.style.setProperty("--px", (nx * 10).toFixed(1));
+        target.style.setProperty("--py", (ny * 10).toFixed(1));
+      };
+      const onLeave = () => {
+        target.style.setProperty("--px", "0");
+        target.style.setProperty("--py", "0");
+      };
+      container.addEventListener("mousemove", onMove, { passive: true });
+      container.addEventListener("mouseleave", onLeave);
+      return () => {
+        container.removeEventListener("mousemove", onMove);
+        container.removeEventListener("mouseleave", onLeave);
+      };
+    };
+
+    const unbindHero = bindParallax(hero, arch);
+    const unbindOrb = bindParallax(orb, orb);
+    return () => {
+      unbindHero();
+      unbindOrb();
+    };
+  }, []);
+
   return null;
 }

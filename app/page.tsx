@@ -1,4 +1,5 @@
 import { AboutSection } from "@/components/AboutSection";
+import { BackToTop } from "@/components/BackToTop";
 import { ContactSection } from "@/components/ContactSection";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { HeroSection } from "@/components/HeroSection";
@@ -22,6 +23,7 @@ export default function HomePage() {
         <ContactSection />
       </main>
       <footer>Zul Fahmi Hafizd · @zoel_je</footer>
+      <BackToTop />
       <ScrollEffects />
     </>
   );

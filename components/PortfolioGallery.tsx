@@ -1,32 +1,142 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GALLERY_ITEMS, PROJECTS } from "@/data/portfolio";
+import { playSfx } from "@/lib/sfx";
 
-interface LightboxImage {
+type FilterKey = "all" | "social" | "holiday" | "projects";
+
+interface LightboxEntry {
   src: string;
   alt: string;
+  caption: string;
 }
 
+const FILTERS: { key: FilterKey; label: string; count: number; colorClass: string }[] = [
+  {
+    key: "all",
+    label: "Semua",
+    count: GALLERY_ITEMS.length + PROJECTS.length,
+    colorClass: "f-all",
+  },
+  {
+    key: "social",
+    label: "Konten Sosial",
+    count: GALLERY_ITEMS.filter((i) => i.category === "social").length,
+    colorClass: "f-blue",
+  },
+  {
+    key: "holiday",
+    label: "Hari Besar",
+    count: GALLERY_ITEMS.filter((i) => i.category === "holiday").length,
+    colorClass: "f-red",
+  },
+  {
+    key: "projects",
+    label: "Proyek Klien",
+    count: PROJECTS.length,
+    colorClass: "f-green",
+  },
+];
+
 export function PortfolioGallery() {
-  const [activeImage, setActiveImage] = useState<LightboxImage | null>(null);
+  const [filter, setFilter] = useState<FilterKey>("all");
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const visibleGallery = useMemo(() => {
+    if (filter === "projects") return [];
+    if (filter === "all") return GALLERY_ITEMS;
+    return GALLERY_ITEMS.filter((item) => item.category === filter);
+  }, [filter]);
+
+  const showProjects = filter === "all" || filter === "projects";
+
+  const lightboxEntries = useMemo<LightboxEntry[]>(() => {
+    const entries: LightboxEntry[] = visibleGallery.map((item) => ({
+      src: item.src,
+      alt: item.alt,
+      caption: item.caption,
+    }));
+    if (showProjects) {
+      PROJECTS.forEach((proj) => {
+        proj.images.forEach((img) => {
+          entries.push({
+            src: img.src,
+            alt: img.alt,
+            caption: `${proj.title} · ${proj.client}`,
+          });
+        });
+      });
+    }
+    return entries;
+  }, [visibleGallery, showProjects]);
+
+  const activeEntry = activeIndex !== null ? lightboxEntries[activeIndex] ?? null : null;
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-
-    if (activeImage) {
+    if (activeEntry) {
       if (!dialog.open && dialog.showModal) {
         dialog.showModal();
       }
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [activeImage]);
+  }, [activeEntry]);
 
-  const openLightbox = (src: string, alt: string) => {
-    setActiveImage({ src, alt });
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        playSfx("step");
+        setActiveIndex((prev) =>
+          prev === null ? null : (prev + 1) % Math.max(1, lightboxEntries.length)
+        );
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        playSfx("step");
+        setActiveIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + lightboxEntries.length) % Math.max(1, lightboxEntries.length)
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeIndex, lightboxEntries.length]);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [filter]);
+
+  const openBySrc = (src: string) => {
+    const idx = lightboxEntries.findIndex((entry) => entry.src === src);
+    if (idx >= 0) {
+      playSfx("open");
+      setActiveIndex(idx);
+    }
+  };
+
+  const closeLightbox = () => {
+    playSfx("close");
+    setActiveIndex(null);
+  };
+
+  const stepLightbox = (delta: number) => {
+    if (!lightboxEntries.length) return;
+    playSfx("step");
+    setActiveIndex((prev) => {
+      if (prev === null) return 0;
+      return (prev + delta + lightboxEntries.length) % lightboxEntries.length;
+    });
   };
 
   return (
@@ -69,65 +179,95 @@ export function PortfolioGallery() {
             visual, serta penyampaian pesan agar menarik dan komunikatif.
           </p>
 
-          <div className="gallery">
-            {GALLERY_ITEMS.map((item) => (
-              <figure
-                key={item.src}
-                className="shot"
-                tabIndex={0}
-                role="button"
-                aria-label={`Perbesar: ${item.caption}`}
-                onClick={() => openLightbox(item.src, item.alt)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    openLightbox(item.src, item.alt);
-                  }
-                }}
-              >
-                <img
-                  src={item.src}
-                  width={item.width}
-                  height={item.height}
-                  alt={item.alt}
-                  loading="lazy"
-                />
-                <figcaption>{item.caption}</figcaption>
-              </figure>
-            ))}
+          <div className="filter-bar" role="tablist" aria-label="Filter kategori portfolio">
+            {FILTERS.map((f) => {
+              const active = filter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`filter-btn ${f.colorClass}${active ? " active" : ""}`}
+                  onClick={() => {
+                    playSfx("click");
+                    setFilter(f.key);
+                  }}
+                >
+                  <span>{f.label}</span>
+                  <span className="count">{f.count}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {PROJECTS.map((project) => (
-            <div
-              key={project.title}
-              className="proj"
-              style={project.marginTopRem ? { marginTop: `${project.marginTopRem}rem` } : undefined}
-            >
-              <div className="pair">
-                {project.images.map((img) => (
-                  <button
-                    key={img.src}
-                    type="button"
-                    className="pair-shot"
-                    aria-label={`Perbesar: ${img.alt}`}
-                    onClick={() => openLightbox(img.src, img.alt)}
-                  >
-                    <img
-                      className={img.highlightClass}
-                      src={img.src}
-                      alt={img.alt}
-                      loading="lazy"
-                    />
-                  </button>
-                ))}
-              </div>
-              <div>
-                <h3>{project.title}</h3>
-                <div className="by">{project.client}</div>
-                <p>{project.description}</p>
-              </div>
+          {visibleGallery.length > 0 && (
+            <div className="gallery" data-filtered={filter !== "all" ? "true" : undefined}>
+              {visibleGallery.map((item) => (
+                <figure
+                  key={item.src}
+                  className="shot"
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Perbesar: ${item.caption}`}
+                  onClick={() => openBySrc(item.src)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openBySrc(item.src);
+                    }
+                  }}
+                >
+                  <img
+                    src={item.src}
+                    width={item.width}
+                    height={item.height}
+                    alt={item.alt}
+                    loading="lazy"
+                  />
+                  <figcaption>{item.caption}</figcaption>
+                </figure>
+              ))}
             </div>
-          ))}
+          )}
+
+          {showProjects &&
+            PROJECTS.map((project, idx) => (
+              <div
+                key={project.title}
+                className="proj"
+                data-filtered={filter !== "all" ? "true" : undefined}
+                style={
+                  idx === 0 && filter === "all" && project.marginTopRem
+                    ? { marginTop: `${project.marginTopRem}rem` }
+                    : undefined
+                }
+              >
+                <div className="pair">
+                  {project.images.map((img) => (
+                    <button
+                      key={img.src}
+                      type="button"
+                      className="pair-shot"
+                      aria-label={`Perbesar: ${img.alt}`}
+                      onClick={() => openBySrc(img.src)}
+                    >
+                      <img
+                        className={img.highlightClass}
+                        src={img.src}
+                        alt={img.alt}
+                        loading="lazy"
+                      />
+                    </button>
+                  ))}
+                </div>
+                <div>
+                  <h3>{project.title}</h3>
+                  <div className="by">{project.client}</div>
+                  <p>{project.description}</p>
+                </div>
+              </div>
+            ))}
         </div>
       </section>
 
@@ -137,22 +277,60 @@ export function PortfolioGallery() {
         aria-label="Pratinjau karya"
         onClick={(e) => {
           if (e.target === dialogRef.current) {
-            setActiveImage(null);
+            closeLightbox();
           }
         }}
-        onClose={() => setActiveImage(null)}
+        onClose={() => setActiveIndex(null)}
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+          const dx = endX - touchStartX.current;
+          touchStartX.current = null;
+          if (Math.abs(dx) > 45) {
+            stepLightbox(dx < 0 ? 1 : -1);
+          }
+        }}
       >
-        {activeImage && (
-          <>
-            <img src={activeImage.src} alt={activeImage.alt} />
+        {activeEntry && activeIndex !== null && (
+          <div className="lb-stage">
+            <img src={activeEntry.src} alt={activeEntry.alt} />
             <button
               type="button"
+              className="lb-close"
               aria-label="Tutup"
-              onClick={() => setActiveImage(null)}
+              onClick={closeLightbox}
             >
               ×
             </button>
-          </>
+
+            <div className="lb-bar">
+              <button
+                type="button"
+                className="lb-nav"
+                aria-label="Karya sebelumnya"
+                onClick={() => stepLightbox(-1)}
+              >
+                ←
+              </button>
+              <div className="lb-meta">
+                <span className="lb-cap">{activeEntry.caption}</span>
+                <span className="lb-cnt">
+                  {activeIndex + 1} / {lightboxEntries.length}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="lb-nav"
+                aria-label="Karya berikutnya"
+                onClick={() => stepLightbox(1)}
+              >
+                →
+              </button>
+            </div>
+          </div>
         )}
       </dialog>
     </>
