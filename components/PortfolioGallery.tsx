@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GALLERY_ITEMS, PROJECTS } from "@/data/portfolio";
+import { scrollRevealedIntoView } from "@/lib/autoScroll";
 import { playSfx } from "@/lib/sfx";
 
 type FilterKey = "all" | "social" | "holiday" | "projects";
@@ -13,12 +14,6 @@ interface LightboxEntry {
 }
 
 const FILTERS: { key: FilterKey; label: string; count: number; colorClass: string }[] = [
-  {
-    key: "all",
-    label: "Semua",
-    count: GALLERY_ITEMS.length + PROJECTS.length,
-    colorClass: "f-all",
-  },
   {
     key: "social",
     label: "Konten Sosial",
@@ -37,6 +32,12 @@ const FILTERS: { key: FilterKey; label: string; count: number; colorClass: strin
     count: PROJECTS.length,
     colorClass: "f-green",
   },
+  {
+    key: "all",
+    label: "Semua",
+    count: GALLERY_ITEMS.length + PROJECTS.length,
+    colorClass: "f-all",
+  },
 ];
 
 export function PortfolioGallery() {
@@ -44,10 +45,16 @@ export function PortfolioGallery() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const touchStartX = useRef<number | null>(null);
+  const filterBarRef = useRef<HTMLDivElement>(null);
 
   const visibleGallery = useMemo(() => {
     if (filter === "projects") return [];
-    if (filter === "all") return GALLERY_ITEMS;
+    if (filter === "all") {
+      return [
+        ...GALLERY_ITEMS.filter((item) => item.category === "social"),
+        ...GALLERY_ITEMS.filter((item) => item.category === "holiday"),
+      ];
+    }
     return GALLERY_ITEMS.filter((item) => item.category === filter);
   }, [filter]);
 
@@ -179,7 +186,7 @@ export function PortfolioGallery() {
             visual, serta penyampaian pesan agar menarik dan komunikatif.
           </p>
 
-          <div className="filter-bar" role="tablist" aria-label="Filter kategori portfolio">
+          <div ref={filterBarRef} className="filter-bar" role="tablist" aria-label="Filter kategori portfolio">
             {FILTERS.map((f) => {
               const active = filter === f.key;
               return (
@@ -192,6 +199,7 @@ export function PortfolioGallery() {
                   onClick={() => {
                     playSfx("click");
                     setFilter(f.key);
+                    scrollRevealedIntoView(filterBarRef.current);
                   }}
                 >
                   <span>{f.label}</span>

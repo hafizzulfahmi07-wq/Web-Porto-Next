@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { scrollRevealedIntoView } from "@/lib/autoScroll";
 import { playSfx } from "@/lib/sfx";
 
 const BRIEF_TOPICS = [
@@ -17,6 +18,13 @@ export function ContactSection() {
   const [briefOpen, setBriefOpen] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<string>(BRIEF_TOPICS[0]);
   const [note, setNote] = useState("");
+  const briefRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (briefOpen) {
+      scrollRevealedIntoView(briefRef.current);
+    }
+  }, [briefOpen]);
 
   const waMessage = briefOpen
     ? `Halo Zul, saya lihat portofolio kamu. Saya tertarik untuk ${selectedTopic}${
@@ -122,7 +130,7 @@ export function ContactSection() {
             </button>
 
             {briefOpen && (
-              <div className="brief-panel">
+              <div ref={briefRef} className="brief-panel">
                 <div className="brief-topics" role="radiogroup" aria-label="Pilih kebutuhan desain">
                   {BRIEF_TOPICS.map((topic) => {
                     const active = selectedTopic === topic;

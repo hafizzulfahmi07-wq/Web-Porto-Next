@@ -34,6 +34,14 @@ export const metadata: Metadata = {
   title: "Zul Fahmi Hafizd – Creative Portfolio",
   description:
     "Portofolio Zul Fahmi Hafizd, graphic designer untuk flyer, konten sosial media, dan visual brand. Terbuka untuk proyek freelance.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    shortcut: "/icon-32.png",
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     type: "website",
     title: "Zul Fahmi Hafizd – Creative Portfolio",

@@ -43,7 +43,21 @@ interface Actor {
   ro: string;
   sc: string;
   bg: string;
+  op: string;
   hid: boolean | null;
+}
+
+interface Box {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+
+function boxDist(al: number, at: number, ar: number, ab: number, b: Box): number {
+  const dx = al > b.r ? al - b.r : b.l > ar ? b.l - ar : 0;
+  const dy = at > b.b ? at - b.b : b.t > ab ? b.t - ab : 0;
+  return dx === 0 || dy === 0 ? Math.max(dx, dy) : Math.hypot(dx, dy);
 }
 
 function parseRGB(c: string): [number, number, number] | null {
@@ -66,9 +80,9 @@ export function ScrollEffects() {
     if (!root.classList.contains("js")) return;
 
     const IMG =
-      "#skills .wide,#tentang .orb img,#tentang ul.tools,#skills .skill h3,#pengalaman .exp,#karya .shot,#karya .pair img,#kontak .collab";
+      "#skills .wide,#tentang .orb img,#tentang ul.tools,#skills .skills-bar,#pengalaman .exp,#karya .shot,#karya .pair img,#kontak .collab";
     const TXT =
-      "#tentang h2,#tentang .two p,#skills h2,#skills .skill p,#pengalaman h2,#karya h2,#karya .wrap>p,#karya .proj>div:not(.pair),footer";
+      "#tentang h2,#tentang .two p,#skills h2,#pengalaman h2,#karya h2,#karya .wrap>p,#karya .proj>div:not(.pair),footer";
     const TOP = ".hero h1,.hero .chip,.hero .lead,.hero .arch";
     const EXT = 8;
 
@@ -340,6 +354,7 @@ export function ScrollEffects() {
     let layouts: SlotInfo[][] = [];
     let list: Actor[] = [];
     let wins: [number, number][] = [];
+    let protectedBoxes: Box[] = [];
     let W = 0;
     let VH = 0;
     let key = "";
@@ -355,6 +370,46 @@ export function ScrollEffects() {
       const sy = window.pageYOffset;
       W = lr.width;
       VH = window.innerHeight;
+
+      const boxes: Box[] = [];
+      document
+        .querySelectorAll<HTMLElement>(
+          ".hero h1, .hero .chip, .hero .lead, #tentang h2, #tentang .two p, #tentang .tools-title, #skills h2, #pengalaman h2, #pengalaman .exp h3, #karya h2, #karya .wrap > p, #karya .shot figcaption, #karya .proj h3, #karya .proj .by, #karya .proj p, footer"
+        )
+        .forEach((el) => {
+          const er = el.getBoundingClientRect();
+          if (er.width < 1 || er.height < 1) return;
+          let r = er;
+          if (!el.classList.contains("chip") && el.tagName !== "H3") {
+            const rg = document.createRange();
+            rg.selectNodeContents(el);
+            const tr = rg.getBoundingClientRect();
+            if (tr.width > 1 && tr.height > 1) r = tr;
+          }
+          boxes.push({
+            l: r.left - lr.left,
+            t: r.top - lr.top,
+            r: r.right - lr.left,
+            b: r.bottom - lr.top,
+          });
+        });
+
+      document
+        .querySelectorAll<HTMLElement>(
+          "#tentang ul.tools, #skills .skills-bar, #skills .skill-tablet, #karya .filter-bar, #kontak .collab, #pengalaman .exp, #karya .shot, #karya .pair, #skills .wide"
+        )
+        .forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return;
+          boxes.push({
+            l: r.left - lr.left,
+            t: r.top - lr.top,
+            r: r.right - lr.left,
+            b: r.bottom - lr.top,
+          });
+        });
+      protectedBoxes = boxes;
+
       layouts = groups.map((g) =>
         g.map((m) => {
           const r = m.getBoundingClientRect();
@@ -416,6 +471,7 @@ export function ScrollEffects() {
           ro: "",
           sc: "",
           bg: "",
+          op: "",
           hid: null,
         };
         out.push(a);
@@ -512,11 +568,34 @@ export function ScrollEffects() {
         }
         if (hide || !A || !B) return;
 
+        const ampScale = W >= 1280 ? 1 : W >= 900 ? 0.55 : 0.25;
         const w = Math.round(lerp(A.w, B.w, f));
         const h = Math.round(lerp(A.h, B.h, f));
-        const x = lerp(A.x, B.x, f) + a.amp * sw;
+        const x = lerp(A.x, B.x, f) + a.amp * ampScale * sw;
         const y = lerp(A.y, B.y, f);
         const st = a.el.style;
+
+        const al = x - w / 2;
+        const at = y - h / 2;
+        const ar = x + w / 2;
+        const ab = y + h / 2;
+        let minDist = 999;
+        for (let bi = 0; bi < protectedBoxes.length; bi++) {
+          const b = protectedBoxes[bi];
+          if (b.b < at - 28 || b.t > ab + 28) continue;
+          const dist = boxDist(al, at, ar, ab, b);
+          if (dist < minDist) {
+            minDist = dist;
+            if (minDist <= 8) break;
+          }
+        }
+        const safeOp = minDist <= 8 ? 0 : minDist >= 26 ? 1 : (minDist - 8) / 18;
+        const opStr = safeOp >= 0.99 ? "1" : safeOp <= 0.01 ? "0" : safeOp.toFixed(2);
+        if (opStr !== a.op) {
+          st.opacity = opStr;
+          st.setProperty("--op", opStr);
+          a.op = opStr;
+        }
 
         if (w !== a.w) {
           st.width = `${w}px`;

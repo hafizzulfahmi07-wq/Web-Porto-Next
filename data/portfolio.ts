@@ -49,6 +49,7 @@ export interface ProjectItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "#tentang", label: "Perkenalan" },
+  { href: "#tools", label: "Tools" },
   { href: "#skills", label: "Skills" },
   { href: "#pengalaman", label: "Pengalaman" },
   { href: "#karya", label: "Portfolio" },
@@ -56,12 +57,6 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const TOOLS: ToolItem[] = [
-  {
-    id: "canva",
-    name: "Canva",
-    description:
-      "Membuat flyer, poster, dan konten media sosial dengan tata letak yang rapi dan siap dipublikasikan.",
-  },
   {
     id: "photoshop",
     name: "Adobe Photoshop",
@@ -75,6 +70,12 @@ export const TOOLS: ToolItem[] = [
     imageSrc: "/images/tool-illustrator.png",
     description:
       "Membuat logo, ilustrasi, dan desain baju dalam format vektor yang tajam di berbagai ukuran.",
+  },
+  {
+    id: "canva",
+    name: "Canva",
+    description:
+      "Membuat flyer, poster, dan konten media sosial dengan tata letak yang rapi dan siap dipublikasikan.",
   },
   {
     id: "chatgpt",
@@ -255,7 +256,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     title: "Project 02",
-    client: "Salford & Co.",
+    client: "Yayasan Indah Berbagi",
     description:
       "Pembuatan desain flyer untuk memperingati hari-hari penting dan berbagai acara. Dengan mengutamakan kreativitas, pemilihan warna, tipografi, dan tata letak yang menarik, desain dibuat agar informatif, komunikatif, dan menyampaikan pesan secara visual dengan efektif.",
     images: [

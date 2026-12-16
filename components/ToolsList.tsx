@@ -1,8 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { TOOLS, type ToolItem } from "@/data/portfolio";
-import { playSfx } from "@/lib/sfx";
+import { PixelDetailTablet } from "./PixelDetailTablet";
+
+const TOOL_ACCENTS: Record<ToolItem["id"], string> = {
+  photoshop: "#31a8ff",
+  illustrator: "#ff9a00",
+  canva: "#00c4cc",
+  chatgpt: "#10a37f",
+};
+
+const TOOL_SHORT_NAMES: Record<ToolItem["id"], string> = {
+  photoshop: "Photoshop",
+  illustrator: "Illustrator",
+  canva: "Canva",
+  chatgpt: "GPT",
+};
 
 function CanvaIcon() {
   return (
@@ -46,104 +60,56 @@ function ChatGptIcon() {
 function ToolIcon({ tool }: { tool: ToolItem }) {
   if (tool.id === "canva") return <CanvaIcon />;
   if (tool.id === "chatgpt") return <ChatGptIcon />;
-  return <img src={tool.imageSrc} alt="" width={46} height={46} />;
+  return <img src={tool.imageSrc} alt="" width={54} height={54} />;
 }
 
 export function ToolsList() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [alignOverrides, setAlignOverrides] = useState<Record<number, "left" | "right">>({});
-  const listRef = useRef<HTMLUListElement>(null);
-  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const updateTooltipAlign = (index: number) => {
-    if (window.innerWidth <= 760) return;
-    const li = itemRefs.current[index];
-    if (!li) return;
-    const rect = li.getBoundingClientRect();
-    const tipWidth = 230;
-    const margin = 16;
-
-    // Jika item terlalu kanan (tidak cukup lebar ke kanan), ratakan ke kanan; jika terlalu kiri, ratakan ke kiri
-    if (rect.left + tipWidth > window.innerWidth - margin && rect.right - tipWidth >= margin) {
-      setAlignOverrides((prev) => ({ ...prev, [index]: "right" }));
-    } else if (rect.right - tipWidth < margin) {
-      setAlignOverrides((prev) => ({ ...prev, [index]: "left" }));
-    }
-  };
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpenIndex(null);
-        const active = document.activeElement;
-        if (active instanceof HTMLElement && listRef.current?.contains(active)) {
-          active.blur();
-        }
-      }
-    };
-    const onClickOutside = (e: MouseEvent) => {
-      if (listRef.current && !listRef.current.contains(e.target as Node)) {
-        setOpenIndex(null);
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("click", onClickOutside);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("click", onClickOutside);
-    };
-  }, []);
+  const activeTool = activeIndex !== null ? TOOLS[activeIndex] ?? null : null;
 
   return (
-    <ul
-      ref={listRef}
-      className="tools"
-      aria-label="Tools yang digunakan"
-      data-tool-open={openIndex !== null ? "true" : undefined}
-    >
-      {TOOLS.map((tool, index) => {
-        const isOpen = openIndex === index;
-        const tipId = `tool-tip-${tool.id}`;
-        return (
-          <li
-            key={tool.id}
-            ref={(el) => {
-              itemRefs.current[index] = el;
-            }}
-            className={isOpen ? "open" : undefined}
-            onMouseEnter={() => updateTooltipAlign(index)}
-          >
+    <div className="tools-interactive">
+      <div className="tools-bar" role="group" aria-label="Tools yang digunakan">
+        {TOOLS.map((tool, index) => {
+          const isActive = activeIndex === index;
+          return (
             <button
-              type="button"
-              className="tool-btn"
-              aria-label={tool.name}
-              aria-expanded={isOpen}
-              aria-describedby={tipId}
-              onClick={() => {
-                updateTooltipAlign(index);
-                setOpenIndex((prev) => {
-                  const next = prev === index ? null : index;
-                  playSfx(next === null ? "close" : "open");
-                  return next;
-                });
+              key={tool.id}
+              ref={(el) => {
+                btnRefs.current[index] = el;
               }}
-              onFocus={() => updateTooltipAlign(index)}
+              type="button"
+              className={isActive ? "tool-tile-btn active" : "tool-tile-btn"}
+              aria-label={tool.name}
+              aria-expanded={isActive}
+              aria-controls={isActive ? "tool-tablet-panel" : undefined}
+              onClick={() => setActiveIndex((prev) => (prev === index ? null : index))}
             >
-              <ToolIcon tool={tool} />
+              <span className="tool-tile-head">
+                <span className="skill-cue" aria-hidden="true" />
+                <span className="tool-tile-icon">
+                  <ToolIcon tool={tool} />
+                </span>
+              </span>
+              <span className="tool-tile-name">{TOOL_SHORT_NAMES[tool.id]}</span>
             </button>
-            <div
-              id={tipId}
-              className="tip"
-              role="tooltip"
-              data-align={alignOverrides[index]}
-            >
-              <b>{tool.name}</b>
-              <span>{tool.description}</span>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+          );
+        })}
+      </div>
+
+      {activeTool && activeIndex !== null && (
+        <PixelDetailTablet
+          id="tool-tablet-panel"
+          title={activeTool.name}
+          description={activeTool.description}
+          accent={TOOL_ACCENTS[activeTool.id]}
+          anchorEl={btnRefs.current[activeIndex] ?? null}
+          closeLabel="Tutup keterangan tool"
+          onClose={() => setActiveIndex(null)}
+        />
+      )}
+    </div>
   );
 }

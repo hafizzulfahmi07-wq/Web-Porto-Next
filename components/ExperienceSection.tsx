@@ -1,102 +1,64 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { EXPERIENCES } from "@/data/portfolio";
-import { playSfx } from "@/lib/sfx";
+import { PixelDetailTablet } from "./PixelDetailTablet";
+
+const ACCENTS = ["var(--yellow)", "var(--red)", "var(--blue)"] as const;
 
 export function ExperienceSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const colsRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  useEffect(() => {
-    document.documentElement.classList.add("exp-js");
-
-    const onClickOutside = (e: MouseEvent) => {
-      if (!(e.target as Element | null)?.closest(".exp .media")) {
-        setOpenIndex(null);
-      }
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpenIndex(null);
-      }
-    };
-
-    document.addEventListener("click", onClickOutside);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("click", onClickOutside);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, []);
+  const activeExp = openIndex !== null ? EXPERIENCES[openIndex] ?? null : null;
 
   return (
     <section id="pengalaman">
-      <span className="deco dg" style={{ width: 110, height: 44, left: "1rem", bottom: ".75rem" }} />
-      <span className="deco c cy" style={{ width: 22, height: 22, right: "1.5rem", top: "1.8rem" }} />
-      <span className="deco st sg" style={{ width: 34, height: 34, right: 70, top: ".8rem" }} />
-      <span className="deco st so" style={{ width: 26, height: 26, left: "12%", top: "1.3rem" }} />
-      <span
-        className="deco st sy"
-        style={{ width: 18, height: 18, left: "max(.3rem,calc(50% - 560px))", top: "45%" }}
-      />
-      <span className="deco st sb gl" style={{ width: 28, height: 28, top: "30%" }} />
-      <span className="deco c cn" style={{ width: 14, height: 14, left: "36%", top: "2.6rem" }} />
-      <span
-        className="deco c cg"
-        style={{ width: 12, height: 12, right: "max(.3rem,calc(50% - 560px))", top: "22%" }}
-      />
-      <span className="deco c cr gr" style={{ width: 18, height: 18, top: "55%" }} />
-      <span className="deco dg" style={{ width: 88, height: 44, left: "52%", top: ".6rem" }} />
-      <span className="deco dg gr" style={{ width: 66, height: 44, top: "78%" }} />
-
       <div className="wrap">
         <h2>Pengalaman Kerja</h2>
-        <div ref={colsRef} className="cols">
+        <div className="cols" role="group" aria-label="Daftar pengalaman kerja">
           {EXPERIENCES.map((exp, index) => {
             const isOpen = openIndex === index;
             return (
-              <article key={exp.company} className="exp">
-                <div
-                  className={isOpen ? "media open" : "media"}
-                  tabIndex={0}
-                  role="button"
-                  aria-expanded={isOpen}
-                  aria-label={`Detail pengalaman ${exp.company}`}
-                  onClick={() =>
-                    setOpenIndex((prev) => {
-                      const next = prev === index ? null : index;
-                      playSfx(next === null ? "close" : "open");
-                      return next;
-                    })
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setOpenIndex((prev) => {
-                        const next = prev === index ? null : index;
-                        playSfx(next === null ? "close" : "open");
-                        return next;
-                      });
-                    }
-                  }}
-                >
+              <button
+                key={exp.company}
+                ref={(el) => {
+                  cardRefs.current[index] = el;
+                }}
+                type="button"
+                className={isOpen ? "exp exp-card active" : "exp exp-card"}
+                aria-expanded={isOpen}
+                aria-controls={isOpen ? "exp-tablet-panel" : undefined}
+                onClick={() => setOpenIndex((prev) => (prev === index ? null : index))}
+              >
+                <div className="media">
                   <img
                     className="thumb"
                     src={exp.imageSrc}
                     alt={exp.imageAlt}
                     loading="lazy"
                   />
-                  <p className="exp-detail">
-                    <span>{exp.detail}</span>
-                  </p>
                 </div>
-                <h3>{exp.company}</h3>
-              </article>
+                <div className="exp-title-row">
+                  <span className="skill-cue" aria-hidden="true" />
+                  <h3>{exp.company}</h3>
+                </div>
+              </button>
             );
           })}
         </div>
+
+        {activeExp && openIndex !== null && (
+          <PixelDetailTablet
+            id="exp-tablet-panel"
+            title={activeExp.company}
+            description={activeExp.detail}
+            accent={ACCENTS[openIndex % ACCENTS.length]}
+            anchorEl={cardRefs.current[openIndex] ?? null}
+            closeLabel="Tutup detail pengalaman"
+            onClose={() => setOpenIndex(null)}
+          />
+        )}
       </div>
     </section>
   );
