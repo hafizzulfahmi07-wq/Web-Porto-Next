@@ -1,13 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M0 64V32a32 32 0 0 1 64 0v32z" fill="#fbc404" />
-  <text
-    x="32"
-    y="58"
-    text-anchor="middle"
-    font-family="Impact,sans-serif"
-    font-size="44"
-    fill="#26272e"
-  >
-    Z
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="z-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171e3b" />
+      <stop offset="100%" stop-color="#090c1a" />
+    </linearGradient>
+    <linearGradient id="z-gold" x1="18" y1="46" x2="48" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e59b07" />
+      <stop offset="50%" stop-color="#f4bd16" />
+      <stop offset="100%" stop-color="#ffe46b" />
+    </linearGradient>
+  </defs>
+
+  <!-- Latar monogram obsidian + bingkai teknis presisi -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#z-bg)" />
+  <rect x="3.5" y="3.5" width="57" height="57" rx="12.5" stroke="#38f3ff" stroke-opacity="0.48" stroke-width="2" />
+
+  <!-- Crop-mark sudut desainer -->
+  <rect x="9" y="9" width="4" height="1.5" fill="#38f3ff" fill-opacity="0.65" />
+  <rect x="9" y="9" width="1.5" height="4" fill="#38f3ff" fill-opacity="0.65" />
+  <rect x="51" y="53.5" width="4" height="1.5" fill="#f4bd16" fill-opacity="0.7" />
+  <rect x="53.5" y="51" width="1.5" height="4" fill="#f4bd16" fill-opacity="0.7" />
+
+  <!-- Balok atas Z (Struktur & Ketegasan Grid) -->
+  <polygon points="15,15 50,15 43,23 15,23" fill="#ffffff" />
+
+  <!-- Balok bawah Z (Fondasi Visual & Cyber Cyan) -->
+  <polygon points="21,41 49,41 49,49 14,49" fill="#38f3ff" />
+
+  <!-- Garis diagonal dinamis Z (Energi Kreatif & Pena Desainer) -->
+  <polygon points="41.5,15 50,15 22.5,49 14,49" fill="url(#z-gold)" />
+
+  <!-- Siluet mata pena (Pen Nib) di pusat diagonal -->
+  <polygon points="32,26.5 36.2,32 32,37.5 27.8,32" fill="#0b0f22" />
+  <circle cx="32" cy="32" r="1.45" fill="#ffffff" />
+
+  <!-- Aksen piksel presisi pada ruang negatif -->
+  <rect x="44.5" y="29" width="4.5" height="4.5" rx="1" fill="#ff4ecd" />
+  <rect x="15" y="30" width="3.5" height="3.5" rx="0.8" fill="#38f3ff" fill-opacity="0.75" />
 </svg>
