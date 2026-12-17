@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NAV_ITEMS } from "@/data/portfolio";
 import { AboutSection } from "./AboutSection";
 import { ContactSection } from "./ContactSection";
-import { CyberpunkBackdrop } from "./CyberpunkBackdrop";
+import { CyberpunkBackdrop, type ThemeMode } from "./CyberpunkBackdrop";
 import { DesignerLogo } from "./DesignerLogo";
 import { ExperienceSection } from "./ExperienceSection";
 import { PortfolioGallery } from "./PortfolioGallery";
@@ -114,6 +114,7 @@ function AppThemeIcon({ id }: { id: PageId }) {
 
 export function TabletPortfolio() {
   const [activePage, setActivePage] = useState<PageId | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>("dark");
   const [reenterHome, setReenterHome] = useState(false);
   const [homeVisitKey, setHomeVisitKey] = useState(0);
   const [clockText, setClockText] = useState("21:00");
@@ -143,10 +144,33 @@ export function TabletPortfolio() {
       setActivePage(rawHash as PageId);
     }
 
+    try {
+      const savedTheme = window.localStorage.getItem("porto-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setTheme(savedTheme);
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {
+      // Abaikan jika storage dibatasi
+    }
+
     return () => {
       window.clearInterval(timer);
     };
   }, []);
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try {
+        window.localStorage.setItem("porto-theme", next);
+      } catch {
+        // Abaikan
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!activePage) return;
@@ -276,8 +300,8 @@ export function TabletPortfolio() {
   };
 
   return (
-    <div className="os-viewport">
-      <CyberpunkBackdrop />
+    <div className={theme === "light" ? "os-viewport theme-light" : "os-viewport"}>
+      <CyberpunkBackdrop theme={theme} />
 
       <div className="tablet-stage">
         <div className="os-tablet-bezel" role="application" aria-label="Portfolio Tablet OS">
@@ -328,6 +352,47 @@ export function TabletPortfolio() {
                   <span className="os-clock" aria-label="Jam sistem">
                     {clockText}
                   </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={theme === "light"}
+                    aria-label={theme === "light" ? "Kembali ke Dark Mode" : "Aktifkan Light Mode"}
+                    title={theme === "light" ? "Kembali ke Dark Mode" : "Aktifkan Light Mode"}
+                    className={
+                      theme === "light" ? "os-theme-switch is-light" : "os-theme-switch is-dark"
+                    }
+                    onClick={toggleTheme}
+                  >
+                    <span className="os-theme-ico" aria-hidden="true">
+                      {theme === "light" ? (
+                        <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
+                          <rect x="7" y="1" width="2" height="2" fill="#f59e0b" />
+                          <rect x="7" y="13" width="2" height="2" fill="#f59e0b" />
+                          <rect x="1" y="7" width="2" height="2" fill="#f59e0b" />
+                          <rect x="13" y="7" width="2" height="2" fill="#f59e0b" />
+                          <rect x="3" y="3" width="2" height="2" fill="#fbbf24" />
+                          <rect x="11" y="3" width="2" height="2" fill="#fbbf24" />
+                          <rect x="3" y="11" width="2" height="2" fill="#fbbf24" />
+                          <rect x="11" y="11" width="2" height="2" fill="#fbbf24" />
+                          <rect x="5" y="5" width="6" height="6" fill="#fbbf24" />
+                          <rect x="6" y="6" width="3" height="3" fill="#fef08a" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
+                          <rect x="6" y="2" width="5" height="2" fill="#fde047" />
+                          <rect x="4" y="4" width="4" height="2" fill="#fde047" />
+                          <rect x="3" y="6" width="3" height="4" fill="#fde047" />
+                          <rect x="4" y="10" width="4" height="2" fill="#fde047" />
+                          <rect x="6" y="12" width="5" height="2" fill="#fde047" />
+                          <rect x="10" y="10" width="2" height="2" fill="#fde047" />
+                          <rect x="11" y="4" width="2" height="2" fill="#38f3ff" />
+                        </svg>
+                      )}
+                    </span>
+                    <span className="os-theme-track" aria-hidden="true">
+                      <span className="os-theme-thumb" />
+                    </span>
+                  </button>
                 </div>
               </header>
 
